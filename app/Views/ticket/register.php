@@ -483,15 +483,34 @@
                   </option>
                 <?php endforeach; ?>
               </select>
-              <input type="tel" id="phone_number" class="reg-input reg-phone-input" required placeholder="81234567890" value="<?= old('phone') ?>">
+              <input type="tel" id="phone_number" class="reg-input reg-phone-input" required minlength="8" pattern="[0-9\-]{8,18}" title="Nomor telepon minimal 8 digit angka" placeholder="81234567890" value="<?= old('phone') ?>">
             </div>
             <input type="hidden" id="phone" name="phone" value="<?= old('phone') ?>">
             <div class="reg-hint-text" style="font-size: 11px; color: #64748b; margin-top: 4px;">Contoh: 81234567890 (tanpa angka 0 di depan jika menggunakan kode negara).</div>
           </div>
         </div>
 
-        <!-- SEKSI 2: JADWAL KUNJUNGAN & JUMLAH TIKET -->
-        <div class="reg-section-title" style="margin-top: 28px;">2. Pilihan Hari & Jumlah Tiket</div>
+        <div class="reg-form-group">
+          <label class="reg-label" for="address">Alamat Domisili <span class="req">*</span></label>
+          <textarea id="address" name="address" class="reg-textarea" required placeholder="Alamat lengkap domisili atau kantor..."><?= old('address') ?></textarea>
+        </div>
+
+        <!-- SEKSI 2: INSTANSI / PROFESIONAL -->
+        <div class="reg-section-title" style="margin-top: 28px;">2. Informasi Instansi & Profesi</div>
+
+        <div class="reg-grid-2">
+          <div class="reg-form-group">
+            <label class="reg-label" for="company_name">Instansi / Perusahaan <span class="req">*</span></label>
+            <input type="text" id="company_name" name="company_name" class="reg-input" required placeholder="Contoh: PT Energi Nusantara" value="<?= old('company_name') ?>">
+          </div>
+          <div class="reg-form-group">
+            <label class="reg-label" for="job_title">Jabatan / Posisi <span class="req">*</span></label>
+            <input type="text" id="job_title" name="job_title" class="reg-input" required placeholder="Contoh: General Manager" value="<?= old('job_title') ?>">
+          </div>
+        </div>
+
+        <!-- SEKSI 3: JADWAL KUNJUNGAN & JUMLAH TIKET -->
+        <div class="reg-section-title" style="margin-top: 28px;">3. Pilihan Hari & Jumlah Tiket</div>
 
         <div class="reg-grid-2">
           <div class="reg-form-group">
@@ -533,25 +552,6 @@
         <!-- CONTAINER NAMA TIKET TAMBAHAN (DITAMPILKAN JIKA JUMLAH TIKET > 1) -->
         <div id="additionalParticipantsWrapper" style="display: none; margin-top: 4px; margin-bottom: 20px;">
           <!-- Di-generate otomatis via JavaScript jika tiket > 1 -->
-        </div>
-
-        <div class="reg-form-group">
-          <label class="reg-label" for="address">Alamat Domisili <span class="req">*</span></label>
-          <textarea id="address" name="address" class="reg-textarea" required placeholder="Alamat lengkap domisili atau kantor..."><?= old('address') ?></textarea>
-        </div>
-
-        <!-- SEKSI 3: INSTANSI / PROFESIONAL -->
-        <div class="reg-section-title" style="margin-top: 28px;">3. Informasi Instansi & Profesi</div>
-
-        <div class="reg-grid-2">
-          <div class="reg-form-group">
-            <label class="reg-label" for="company_name">Instansi / Perusahaan <span class="req">*</span></label>
-            <input type="text" id="company_name" name="company_name" class="reg-input" required placeholder="Contoh: PT Energi Nusantara" value="<?= old('company_name') ?>">
-          </div>
-          <div class="reg-form-group">
-            <label class="reg-label" for="job_title">Jabatan / Posisi <span class="req">*</span></label>
-            <input type="text" id="job_title" name="job_title" class="reg-input" required placeholder="Contoh: General Manager" value="<?= old('job_title') ?>">
-          </div>
         </div>
 
         <!-- SEKSI 4: PIC (MANDATORY JIKA TAB INSTANSI / PERUSAHAAN TERPILIH) -->
@@ -750,8 +750,11 @@
 
     <!-- Modal Body -->
     <div style="padding: 28px 24px; color: #1e293b;">
-      <div style="width: 52px; height: 52px; background: #fee2e2; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 14px auto; color: #dc2626; font-size: 26px; font-weight: 800;">
-        &times;
+      <div style="width: 52px; height: 52px; background: #fee2e2; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 14px auto; color: #dc2626;">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
       </div>
 
       <h4 id="errorModalTitle" style="margin: 0 0 10px 0; font-size: 17px; font-weight: 800; color: #991b1b;">
@@ -1021,6 +1024,8 @@ function updateAdditionalNames() {
   // Simpan nilai input yang sudah sempat diketik sebelumnya agar tidak hilang saat dropdown diganti
   const currentInputs = Array.from(addPartWrapper.querySelectorAll('.additional-name-input'));
   const existingValues = currentInputs.map(inp => inp.value);
+  const currentJobInputs = Array.from(addPartWrapper.querySelectorAll('.additional-job-input'));
+  const existingJobValues = currentJobInputs.map(inp => inp.value);
 
   let html = `
     <div class="additional-names-box">
@@ -1037,23 +1042,33 @@ function updateAdditionalNames() {
           <div style="font-size: 13.5px; font-weight: 800; color: var(--green-10, #214415); line-height: 1.3;">
             Data Pemegang Tiket Tambahan (${qty - 1} Orang)
           </div>
-          <div style="font-size: 12px; color: #64748b; margin-top: 2px;">
-            Tiket #1 atas nama pemesan utama di atas. Masukkan nama lengkap untuk tiket lainnya:
+          <div style="font-size: 12px; color: #64748b; margin-top: 2px; line-height: 1.45;">
+            Tiket #1 atas nama pemesan utama di atas. Masukkan nama lengkap untuk tiket lainnya, serta isi jabatan jika berbeda, dan kosongkan jika sama.
           </div>
         </div>
       </div>
-      <div style="display: flex; flex-direction: column; gap: 12px;">
+      <div style="display: flex; flex-direction: column; gap: 14px;">
   `;
 
   for (let i = 2; i <= qty; i++) {
     const prevVal = existingValues[i - 2] || '';
+    const prevJobVal = existingJobValues[i - 2] || '';
     html += `
-      <div class="reg-form-group" style="margin-bottom: 0;">
-        <label class="reg-label" for="additional_name_${i}">
-          Nama Lengkap Pemegang Tiket #${i} <span class="req">*</span>
-        </label>
-        <input type="text" id="additional_name_${i}" name="additional_names[]" class="reg-input additional-name-input" required minlength="3" placeholder="Contoh: Nama Lengkap Tiket #${i}" value="${prevVal.replace(/"/g, '&quot;')}">
-        <div class="reg-hint-text" style="font-size: 11px; color: #64748b; margin-top: 3px;">Nama lengkap peserta untuk verifikasi e-badge.</div>
+      <div class="reg-grid-2" style="gap: 12px; margin-bottom: 0;">
+        <div class="reg-form-group" style="margin-bottom: 0;">
+          <label class="reg-label" for="additional_name_${i}">
+            Nama Lengkap Pemegang Tiket #${i} <span class="req">*</span>
+          </label>
+          <input type="text" id="additional_name_${i}" name="additional_names[]" class="reg-input additional-name-input" required minlength="3" placeholder="Contoh: Nama Lengkap Tiket #${i}" value="${prevVal.replace(/"/g, '&quot;')}">
+          <div class="reg-hint-text" style="font-size: 11px; color: #64748b; margin-top: 3px;">Nama lengkap peserta untuk verifikasi e-badge.</div>
+        </div>
+        <div class="reg-form-group" style="margin-bottom: 0;">
+          <label class="reg-label" for="additional_job_title_${i}">
+            Jabatan / Posisi Tiket #${i} <span style="font-weight: 500; color: #64748b;">(Opsional)</span>
+          </label>
+          <input type="text" id="additional_job_title_${i}" name="additional_job_titles[]" class="reg-input additional-job-input" placeholder="Kosongkan jika sama" value="${prevJobVal.replace(/"/g, '&quot;')}">
+          <div class="reg-hint-text" style="font-size: 11px; color: #64748b; margin-top: 3px;">Isi jabatan jika berbeda, dan kosongkan jika sama.</div>
+        </div>
       </div>
     `;
   }

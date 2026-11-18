@@ -364,6 +364,14 @@ class RegistrationController extends BaseController
             }
         }
 
+        $additionalJobTitlesRaw = $this->request->getPost('additional_job_titles');
+        $additionalJobTitles = [];
+        if (is_array($additionalJobTitlesRaw)) {
+            foreach (array_values($additionalJobTitlesRaw) as $aj) {
+                $additionalJobTitles[] = trim(strip_tags((string)$aj));
+            }
+        }
+
         // Penanganan PIC sesuai kategori (Pribadi vs Company)
         $picName      = '';
         $picPhone     = '';
@@ -435,9 +443,10 @@ class RegistrationController extends BaseController
             'visit_day'         => trim(strip_tags((string)$this->request->getPost('visit_day'))),
             'ticket_quantity'   => $ticketQuantity,
             'force_duplicate'   => (int)$this->request->getPost('force_duplicate') ?: 0,
-            'registration_type' => $registrationType,
-            'additional_names'  => $additionalNames,
-            'pic_name'          => $picName,
+            'registration_type'     => $registrationType,
+            'additional_names'      => $additionalNames,
+            'additional_job_titles' => $additionalJobTitles,
+            'pic_name'              => $picName,
             'pic_phone'         => $picPhone,
             'source_info'       => trim(strip_tags((string)$this->request->getPost('source_info'))),
             'event_slug'        => $this->eventSlug,
@@ -513,6 +522,7 @@ class RegistrationController extends BaseController
                 $tickets = [[
                     'ticket_code'  => $body['ticket_code'],
                     'full_name'    => $participant['full_name'],
+                    'job_title'    => $participant['job_title'] ?? $postData['job_title'],
                     'visit_day'    => $postData['visit_day'] ?: 'all_days',
                     'ticket_index' => 1,
                 ]];
@@ -610,7 +620,8 @@ class RegistrationController extends BaseController
         $headerImgUrl = emf_url('assets/img/header-email.png');
 
         $company = esc($participant['company_name'] ?: 'Umum');
-        $jobTitle = !empty($participant['job_title']) ? esc($participant['job_title']) : '';
+        $rawJobTitle = !empty($t['job_title']) ? $t['job_title'] : ($participant['job_title'] ?? '');
+        $jobTitle = !empty($rawJobTitle) ? esc($rawJobTitle) : '';
 
         return '<!DOCTYPE html>
 <html lang="id">
@@ -1076,6 +1087,7 @@ class RegistrationController extends BaseController
                 $tickets = [[
                     'ticket_code'  => $body['ticket_code'],
                     'full_name'    => $participant['full_name'],
+                    'job_title'    => $participant['job_title'] ?? $postData['job_title'],
                     'visit_day'    => $postData['visit_day'] ?: 'all_days',
                     'ticket_index' => 1,
                 ]];
