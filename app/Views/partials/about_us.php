@@ -117,10 +117,10 @@ if (empty($carouselImages)) {
   height: 100%;
 }
 
-/* Stage Box Pembungkus Ribbon & Gambar - Diperbesar maksimal */
+/* Stage Box Pembungkus Ribbon & Gambar */
 .about-ribbon-stage {
   position: relative;
-  width: min(560px, 100%);
+  width: min(480px, 100%);
   aspect-ratio: 1 / 1;
   display: flex;
   align-items: center;
@@ -264,7 +264,7 @@ if (empty($carouselImages)) {
     align-items: center;
   }
   .about-ribbon-stage {
-    width: min(380px, 90vw);
+    width: min(320px, 82vw);
   }
 }
 </style>

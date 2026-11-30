@@ -45,9 +45,8 @@
           <div class="hero-festival-divider" aria-hidden="true"></div>
 
           <div class="hero-festival-venue">
-            <p class="hero-venue-hall">Ballroom,</p>
-            <p class="hero-venue-center">The Tribrata Dharmawangsa Jakarta</p>
-            <p class="hero-venue-date">1 - 2 Desember 2026</p>
+            <p class="hero-venue-date">10 - 11 Desember 2026 | 09:00 WIB</p>  
+            <p class="hero-venue-center">Grand Ballroom, Hotel Indonesia Kempinski Jakarta</p>
           </div>
 
           <!-- <?php /* Media Network Logo Strip (Sesuai KV EMF 2026) */ ?>

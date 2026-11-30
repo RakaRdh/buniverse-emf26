@@ -30,11 +30,11 @@ if (!function_exists('emf_url')) {
 
 if (!function_exists('format_schedule_time')) {
     /**
-     * Format a schedule time string or range into standard 12-hour AM/PM WIB format.
+     * Format a schedule time string or range into standard 12-hour AM/PM format.
      * Examples:
-     *   "13:00 - 14:14 WIB" -> "01:00 PM - 02:14 PM WIB"
-     *   "08:30 AM - 09:30 AM" -> "08:30 AM - 09:30 AM WIB"
-     *   "13:30 PM - 14:00 PM" -> "01:30 PM - 02:00 PM WIB"
+     *   "13:00 - 14:14 WIB" -> "01:00 PM - 02:14 PM"
+     *   "08:30 AM - 09:30 AM" -> "08:30 AM - 09:30 AM"
+     *   "13:30 PM - 14:00 PM" -> "01:30 PM - 02:00 PM"
      *
      * @param string|null $timeStr
      * @param string|null $startTime
@@ -61,7 +61,7 @@ if (!function_exists('format_schedule_time')) {
             $st = $formatSingle($startTime);
             $et = $formatSingle($endTime);
             if ($st && $et) {
-                return "{$st} - {$et} WIB";
+                return "{$st} - {$et}";
             }
         }
 
@@ -76,11 +76,11 @@ if (!function_exists('format_schedule_time')) {
             $p1 = $formatSingle(trim($parts[0]));
             $p2 = $formatSingle(trim($parts[1]));
             if ($p1 && $p2) {
-                return "{$p1} - {$p2} WIB";
+                return "{$p1} - {$p2}";
             }
         }
 
         $single = $formatSingle($cleanStr);
-        return $single ? "{$single} WIB" : $timeStr;
+        return $single ?: $timeStr;
     }
 }

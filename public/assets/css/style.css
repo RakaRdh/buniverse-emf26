@@ -789,7 +789,7 @@ button {
 
 /* --------------------------------------------------------------------------
    5. About Us (Energi & Mineral Festival) / Former Editorial Section
-   Alternating Section 2: Primary 2-6 / Green (#49982e) or Dark Neutral
+   Alternating Section 2: Primary 2-6 / Green (var(--green-6)) or Dark Neutral
    -------------------------------------------------------------------------- */
 .about-us-section,
 .editorial-section {
@@ -954,7 +954,7 @@ button {
 .main-tabs {
   display: flex;
   align-items: stretch;
-  background-color: #49982e;
+  background-color: var(--green-6);
   /* Base background 49982E */
   border: none;
   border-radius: 12px;
@@ -976,7 +976,7 @@ button {
   letter-spacing: 1.5px;
   text-transform: uppercase;
   color: #ffffff;
-  background-color: #49982e;
+  background-color: var(--green-6);
   /* Base background 49982E */
   cursor: pointer;
   transition: background-color 0.2s ease, color 0.2s ease;
@@ -1019,7 +1019,7 @@ button {
 .day-selector {
   display: inline-flex;
   background-color: transparent;
-  border: 1.5px solid #49982e;
+  border: 1.5px solid var(--green-6);
   border-radius: 10px;
   /* Radius dikurangin */
   padding: 0;
@@ -1034,7 +1034,7 @@ button {
   font-size: 14.5px;
   /* Dikecilin sedikit per poin 4 */
   font-weight: 700;
-  color: #49982e;
+  color: var(--green-6);
   background-color: transparent;
   border: none;
   cursor: pointer;
@@ -1043,7 +1043,7 @@ button {
 }
 
 .day-btn.active {
-  background-color: #49982e;
+  background-color: var(--green-6);
   color: #ffffff;
   box-shadow: none !important;
   /* Tidak ngambang */
@@ -1065,7 +1065,7 @@ button {
 }
 
 .schedule-day-badge {
-  background-color: #49982e;
+  background-color: var(--green-6);
   color: #ffffff;
   font-size: 15px;
   /* Dikecilin fontnya per poin 4 */
@@ -1081,7 +1081,7 @@ button {
   background-color: #ffffff;
   opacity: 60%;
   /* Putih kontras sesuai Gambar 2 */
-  color: #49982e;
+  color: var(--green-6);
   /* Teks hijau sesuai Gambar 1 */
   font-size: 15px;
   /* Dikecilin font detail hari per poin 4 */
@@ -1531,7 +1531,7 @@ button {
   z-index: 1;
   width: clamp(420px, 94vw, 980px);
   min-height: 420px;
-  background: linear-gradient(180deg, #FFF100 0%, #49982E 100%);
+  background: linear-gradient(180deg, #FFF100 0%, var(--green-6) 100%);
   border: none;
   border-radius: 36px;
   box-shadow: 0 35px 90px rgba(0, 0, 0, 0.45);
@@ -1970,7 +1970,7 @@ button {
 
 /* --------------------------------------------------------------------------
    8. Gallery Section (Accordion Gallery matching user screenshot)
-   Alternating Section 4: Green 6 (#49982e) per user requirement
+   Alternating Section 4: Green 6 (var(--green-6)) per user requirement
    -------------------------------------------------------------------------- */
 .gallery-section {
   position: relative;
@@ -5128,7 +5128,7 @@ button {
 
 /* ==========================================================================
    Live Streaming Section
-   Alternating Section 6: Green 6 (#49982e) per user requirement
+   Alternating Section 6: Green 6 (var(--green-6)) per user requirement
    ========================================================================== */
 .livestream-section {
   position: relative;
@@ -6148,8 +6148,8 @@ button {
 }
 
 .hero-festival-left .hero-ribbon-spin-img {
-  width: 100%;
-  height: 100%;
+  width: calc(100% + 4px);
+  height: calc(100% + 4px);
   object-fit: contain;
   display: block;
   filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.22)) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.12));
@@ -6168,7 +6168,7 @@ button {
 }
 
 .hero-festival-left .hero-emftxt-img {
-  width: 41%;
+  width: 37%;
   height: auto;
   object-fit: contain;
   display: block;
@@ -6221,7 +6221,7 @@ button {
   color: #173815;
   font-size: clamp(14px, 1.2vw, 18px);
   line-height: 1.45;
-  font-weight: 500;
+  font-weight: 700;
   text-align: center;
   margin-bottom: 24px;
 }
@@ -6231,7 +6231,7 @@ button {
 }
 
 .hero-festival-venue .hero-venue-date {
-  font-weight: 500;
+  font-weight: 700;
   color: #0b1a0d;
   margin-top: 4px;
 }
