@@ -39,6 +39,10 @@
         return $fallback;
       };
 
+      $formatOrdinalSup = function(string $text): string {
+        return preg_replace('/\b(\d+)(st|nd|rd|th)\b/i', '$1<sup>$2</sup>', esc($text));
+      };
+
       // Determine default active day based on current date in Indonesia (WIB)
       $nowWib = (new \DateTime('now', new \DateTimeZone('Asia/Jakarta')))->format('Y-m-d');
       $day2DateRaw = $schedule['day_2']['date'] ?? '';
@@ -63,14 +67,14 @@
                 data-heading-label="<?= esc($schedule['day_1']['label'] ?? 'Day 1') ?>" 
                 data-heading-detail="<?= esc($day1HeadingText) ?>" 
                 role="tab">
-          <?= esc($formatDayButton($schedule['day_1']['date'] ?? '', 'November 10th')) ?>
+          <?= $formatOrdinalSup($formatDayButton($schedule['day_1']['date'] ?? '', 'November 10th')) ?>
         </button>
         <button class="day-btn <?= ($defaultActiveDay === 'day_2') ? 'active' : '' ?>" 
                 data-day="day_2" 
                 data-heading-label="<?= esc($schedule['day_2']['label'] ?? 'Day 2') ?>" 
                 data-heading-detail="<?= esc($day2HeadingText) ?>" 
                 role="tab">
-          <?= esc($formatDayButton($schedule['day_2']['date'] ?? '', 'November 11th')) ?>
+          <?= $formatOrdinalSup($formatDayButton($schedule['day_2']['date'] ?? '', 'November 11th')) ?>
         </button>
       </div>
     </div>
@@ -79,7 +83,7 @@
     <div class="schedule-day-title-wrap" id="scheduleDayTitleWrap">
       <div class="schedule-day-banner">
         <span class="schedule-day-badge" id="scheduleDayBadge"><?= esc($activeDayNum) ?></span>
-        <span class="schedule-day-date" id="scheduleDayDate"><?= esc($activeDayDetail) ?></span>
+        <span class="schedule-day-date" id="scheduleDayDate"><?= $formatOrdinalSup($activeDayDetail) ?></span>
       </div>
     </div>
 

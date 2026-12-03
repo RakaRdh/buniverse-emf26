@@ -28,7 +28,7 @@
   --yellow-3: #fcf8aa;
   --yellow-4: #faf482;
   --yellow-5: #f8f15d;
-  --yellow-6: #f7ee39;
+  --yellow-6: #fdef3f;
   --yellow-7: #d2ca30;
   --yellow-8: #afa928;
   --yellow-9: #8d8820;
@@ -71,7 +71,7 @@
   --primary-2-10: var(--green-10);
 
   /* Semantic Theme Variables Mapped to Palette - Base Yellow-6 */
-  --bg-page: var(--yellow-6);
+  --bg-page: rgb(250, 238, 57);
   /* Base: Yellow-6 #fff100 */
   --bg-section-alt: var(--yellow-1);
   /* Soft contrast tint #fffee6 */
@@ -196,7 +196,7 @@ button {
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-bottom: 1.5px solid rgba(73, 152, 46, 0.25);
-  padding: 16px 0;
+  padding: 10px 0;
   transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.25s ease;
   will-change: transform;
 }
@@ -244,7 +244,7 @@ button {
 }
 
 .brand-logo-ids {
-  height: 54px;
+  height: 60px;
   width: auto;
   object-fit: contain;
   display: block;
@@ -252,13 +252,13 @@ button {
 
 .brand-divider {
   width: 2px;
-  height: 38px;
+  height: 42px;
   background-color: var(--green-6, #49982e);
   margin: 0 4px;
 }
 
 .brand-logo-id {
-  height: 40px;
+  height: 46px;
   width: auto;
   object-fit: contain;
   display: block;
@@ -971,7 +971,7 @@ button {
   padding: 16px 24px;
   border-radius: 0;
   border: none;
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 700;
   letter-spacing: 1.5px;
   text-transform: uppercase;
@@ -1031,7 +1031,7 @@ button {
   padding: 8px 22px;
   border-radius: 0;
   /* Flat flush inside container */
-  font-size: 14.5px;
+  font-size: 15.5px;
   /* Dikecilin sedikit per poin 4 */
   font-weight: 700;
   color: var(--green-6);
@@ -1047,6 +1047,13 @@ button {
   color: #ffffff;
   box-shadow: none !important;
   /* Tidak ngambang */
+}
+
+.day-btn sup,
+.schedule-day-date sup {
+  font-size: 0.65em;
+  line-height: 0;
+  vertical-align: super;
 }
 
 /* Active Day Title Banner Bar (Matching Gambar 1 & Gambar 4 Ref) */
@@ -1067,7 +1074,7 @@ button {
 .schedule-day-badge {
   background-color: var(--green-6);
   color: #ffffff;
-  font-size: 15px;
+  font-size: 16px;
   /* Dikecilin fontnya per poin 4 */
   font-weight: 700;
   padding: 8px 22px;
@@ -1083,7 +1090,7 @@ button {
   /* Putih kontras sesuai Gambar 2 */
   color: var(--green-6);
   /* Teks hijau sesuai Gambar 1 */
-  font-size: 15px;
+  font-size: 16px;
   /* Dikecilin font detail hari per poin 4 */
   font-weight: 600;
   padding: 8px 20px;
@@ -1133,7 +1140,7 @@ button {
   border: none;
   border-radius: var(--radius-pill);
   padding: 6px 14px;
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 700;
   line-height: 1.2;
   color: #ffffff;
@@ -1174,7 +1181,7 @@ button {
   border: 1.5px solid var(--green-6, #49982e);
   border-radius: var(--radius-pill);
   padding: 7px 18px;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
   line-height: 1;
   color: var(--green-6, #49982e);
@@ -1202,14 +1209,14 @@ button {
 }
 
 .session-title-main {
-  font-size: 20px;
+  font-size: 21px;
   font-weight: 800;
   color: var(--green-6, #49982e);
   line-height: 1.35;
 }
 
 .session-title-sub {
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 500 !important;
   color: var(--green-6, #49982e);
   line-height: 1.45;
@@ -1217,7 +1224,7 @@ button {
 
 /* Subtitle event: dibuat font-weight medium (500) per instruksi user */
 .session-subtitle {
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 500 !important;
   color: var(--green-8, #346c21);
   margin-top: 4px;
@@ -1265,7 +1272,7 @@ button {
 }
 
 .moderator-label {
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 700;
   color: var(--green-6, #49982e);
   letter-spacing: 0.5px;
@@ -1273,7 +1280,7 @@ button {
 }
 
 .moderator-name-role {
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 500;
   color: var(--green-8, #346c21);
   line-height: 1.4;
@@ -1337,7 +1344,7 @@ button {
 
 .multi-room-card .subsession-subtitle {
   color: var(--green-8, #346c21) !important;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 500 !important;
 }
 
@@ -1369,14 +1376,14 @@ button {
 }
 
 .subsession-title-main {
-  font-size: 18px;
+  font-size: 19px;
   font-weight: 800;
   color: #ffffff;
   line-height: 1.35;
 }
 
 .subsession-title-sub {
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 500 !important;
   color: #ffffff;
   line-height: 1.45;
@@ -4096,7 +4103,7 @@ button {
   }
 
   .day-btn {
-    font-size: 16px;
+    font-size: 17px;
     padding: 7px 22px;
   }
 
@@ -4115,7 +4122,7 @@ button {
   }
 
   .schedule-time {
-    font-size: 13px;
+    font-size: 14px;
     padding: 5px 12px;
   }
 
@@ -4129,7 +4136,7 @@ button {
   }
 
   .room-pill {
-    font-size: 13px;
+    font-size: 14px;
     padding: 5px 14px;
   }
 
@@ -4139,7 +4146,7 @@ button {
   }
 
   .session-title {
-    font-size: 18px;
+    font-size: 19px;
     line-height: 1.35;
     margin: 2px 0 6px 0;
   }
@@ -6219,7 +6226,7 @@ button {
 .hero-festival-venue {
   font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   color: #173815;
-  font-size: clamp(14px, 1.2vw, 18px);
+  font-size: clamp(17px, 1.5vw, 22px);
   line-height: 1.45;
   font-weight: 700;
   text-align: center;
@@ -6296,7 +6303,7 @@ button {
 /* 7.1 Flipped Transition Image at the Top of Overview / Editorial Section */
 .overview-transition-top {
   position: absolute;
-  top: 0;
+  top: -2px;
   left: 0;
   width: 100%;
   pointer-events: none;
@@ -6311,7 +6318,7 @@ button {
   object-position: top center;
   display: block;
   transform: scaleY(-1);
-  transform-origin: top center;
+  transform-origin: center center;
 }
 
 /* 8. Responsiveness Hero Festival */
@@ -6439,7 +6446,7 @@ button {
   }
 
   .hero-festival-venue {
-    font-size: clamp(14px, 4vw, 16px);
+    font-size: clamp(16px, 4.4vw, 19px);
     line-height: 1.4;
     margin-bottom: clamp(10px, 1.8vh, 16px);
   }

@@ -45,24 +45,17 @@ if (empty($carouselImages)) {
   <div class="container">
     <div class="editorial-grid about-preview-grid">
       
-      <?php /* Left Column: Rotating Ribbon Frame + Circular Fade Ken-Burns Carousel */ ?>
+      <?php /* Left Column: Circular Fade Ken-Burns Carousel */ ?>
       <div class="editorial-left about-preview-left">
         <div class="about-ribbon-stage" aria-label="About Us Visual Showcase">
           
-          <!-- Circular Masked Media Carousel (Layer Belakang Ribbon) -->
+          <!-- Circular Masked Media Carousel -->
           <div class="about-circular-media-wrap">
             <?php foreach ($carouselImages as $idx => $imgSrc): ?>
               <div class="about-circular-slide <?= $idx === 0 ? 'is-active' : '' ?>" data-slide-index="<?= $idx ?>">
                 <img src="<?= esc($imgSrc) ?>" alt="EMF Showcase <?= $idx + 1 ?>" loading="<?= $idx === 0 ? 'eager' : 'lazy' ?>">
               </div>
             <?php endforeach; ?>
-            <!-- Subtle Radial Vignette Ring Overlay -->
-            <div class="about-circular-vignette" aria-hidden="true"></div>
-          </div>
-
-          <!-- Spinning Ribbon Star Frame (Layer Depan Membingkai Lingkaran) -->
-          <div class="about-spinning-ribbon" aria-hidden="true">
-            <img src="<?= emf_url('assets/img/ribbon.webp') ?>" alt="Ribbon Star Frame">
           </div>
 
         </div>
@@ -92,13 +85,16 @@ if (empty($carouselImages)) {
    -------------------------------------------------------------------------- */
 .about-preview-section {
   position: relative;
+  margin-top: -2px;
   min-height: 600px;
-  padding: 60px 0 90px 0;
+  padding: 170px 0 90px 0;
   background-color: var(--yellow-6, #fff100);
   overflow: hidden;
 }
 
 .about-preview-grid {
+  position: relative;
+  z-index: 2;
   display: grid;
   grid-template-columns: 1fr 1.25fr;
   gap: 50px;
@@ -128,29 +124,18 @@ if (empty($carouselImages)) {
   user-select: none;
 }
 
-/* Lingkaran Gambar di Belakang Ribbon (Ukuran sekitar 62% dari ribbon) */
+/* Lingkaran Gambar (Diperbesar & tanpa gradient) */
 .about-circular-media-wrap {
   position: absolute;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 62%;
-  height: 62%;
+  width: 82%;
+  height: 82%;
   border-radius: 50%;
   overflow: hidden;
   z-index: 1;
   background: transparent;
-  /* Masking Radial sesuai konfigurasi Figma: 0%-54% solid, 54%-100% memudar ke transparent */
-  -webkit-mask-image: radial-gradient(circle at center,
-    rgba(0, 0, 0, 1) 0%,
-    rgba(0, 0, 0, 1) 54%,
-    rgba(0, 0, 0, 0) 100%
-  );
-  mask-image: radial-gradient(circle at center,
-    rgba(0, 0, 0, 1) 0%,
-    rgba(0, 0, 0, 1) 54%,
-    rgba(0, 0, 0, 0) 100%
-  );
 }
 
 .about-circular-slide {
@@ -190,43 +175,6 @@ if (empty($carouselImages)) {
   display: block;
 }
 
-/* Radial Vignette Overlay persis sesuai Stops Figma: 54% (0% opacity) -> 100% (#F9E55E 100% opacity) */
-.about-circular-vignette {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 3;
-  background: radial-gradient(circle at center,
-    rgba(217, 217, 217, 0) 0%,
-    rgba(217, 217, 217, 0) 54%,
-    #F9E55E 100%
-  );
-}
-
-/* Ribbon Bintang EMF - Berputar Clockwise dengan Ease-in-out saat pergantian gambar */
-.about-spinning-ribbon {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 4;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.about-spinning-ribbon img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.16));
-  transform: rotate(0deg);
-  transition: transform 1.4s ease-in-out;
-  will-change: transform;
-}
-
 /* Right Column Tuning: Menempel ke Padding Kanan */
 .about-preview-right {
   display: flex;
@@ -239,9 +187,19 @@ if (empty($carouselImages)) {
   width: 100%;
   max-width: 100%;
   margin-bottom: 26px;
-  background-color: var(--green-6, #49982e);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  color: #ffffff;
+  padding: 0;
+  justify-content: flex-start;
+  text-align: left;
+  background: transparent;
+  background-color: transparent;
+  border: none;
+  border-radius: 0;
+  font-family: 'Anton', Impact, sans-serif;
+  font-size: 32px;
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: 1.2px;
+  color: #000000;
   box-shadow: none;
 }
 
@@ -253,8 +211,16 @@ if (empty($carouselImages)) {
   max-width: 100%;
 }
 
+.about-preview-right .editorial-paragraphs p {
+  font-size: 18px;
+  line-height: 1.4;
+}
+
 /* Responsive Tablet & Mobile */
 @media (max-width: 991px) {
+  .about-preview-section {
+    padding: 140px 0 70px 0;
+  }
   .about-preview-grid {
     grid-template-columns: 1fr;
     gap: 40px;
@@ -262,6 +228,19 @@ if (empty($carouselImages)) {
   }
   .about-preview-right {
     align-items: center;
+  }
+  .about-preview-right .topic-badge {
+    justify-content: center;
+    text-align: center;
+    padding: 0;
+    font-size: 34px;
+    font-weight: 400;
+    background: transparent;
+    border: none;
+  }
+  .about-preview-right .editorial-paragraphs p {
+    font-size: 15px;
+    line-height: 1.4;
   }
   .about-ribbon-stage {
     width: min(320px, 82vw);
@@ -272,15 +251,12 @@ if (empty($carouselImages)) {
 <script>
 document.addEventListener('DOMContentLoaded', function() {
   const slides = document.querySelectorAll('.about-circular-slide');
-  const ribbonImg = document.querySelector('.about-spinning-ribbon img');
   if (!slides || slides.length <= 1) return;
 
   let currentIdx = 0;
-  let ribbonRotation = 0;
   const intervalTime = 5000; // Berganti setiap 5 detik
 
   setInterval(function() {
-    // 1. Transisi slide gambar (slide lama out, slide baru in)
     const prevSlide = slides[currentIdx];
     prevSlide.classList.remove('is-active');
     prevSlide.classList.add('is-leaving');
@@ -290,13 +266,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
     currentIdx = (currentIdx + 1) % slides.length;
     slides[currentIdx].classList.add('is-active');
-
-    // 2. Putar ribbon searah jarum jam (clockwise) dengan ease-in-out sinkron saat gambar berganti
-    // 45 derajat per step selaras dengan 8 bilah simetri bintang EMF
-    ribbonRotation += 45;
-    if (ribbonImg) {
-      ribbonImg.style.transform = 'rotate(' + ribbonRotation + 'deg)';
-    }
   }, intervalTime);
 });
 </script>

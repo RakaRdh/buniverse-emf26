@@ -111,7 +111,11 @@ document.addEventListener('DOMContentLoaded', () => {
       scheduleDayBadge.textContent = activeBtn.getAttribute('data-heading-label') || ((targetDay === 'day_2') ? 'Day 2' : 'Day 1');
     }
     if (scheduleDayDate) {
-      scheduleDayDate.textContent = activeBtn.getAttribute('data-heading-detail') || '';
+      const rawDetail = activeBtn.getAttribute('data-heading-detail') || '';
+      const safeDetail = rawDetail.replace(/[&<>"']/g, (ch) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
+      scheduleDayDate.innerHTML = safeDetail.replace(/\b(\d+)(st|nd|rd|th)\b/gi, '$1<sup>$2</sup>');
     }
 
     daySchedules.forEach(schedule => {
@@ -814,19 +818,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
 
-      // Don't hide if mobile menu is open
-      const isMobileMenuOpen = siteNav && siteNav.classList.contains('open');
-
-      if (!isMobileMenuOpen) {
-        const delta = currentScrollY - lastScrollY;
-        if (delta > 8 && currentScrollY > 70) {
-          // Scrolling down past header height -> hide navbar
-          siteHeader.classList.add('header-hidden');
-        } else if (delta < -5 || currentScrollY <= 20) {
-          // Scrolling up or near top -> show navbar immediately
-          siteHeader.classList.remove('header-hidden');
-        }
-      }
+      // Keep navbar persistently sticky (do not hide on scroll down)
+      siteHeader.classList.remove('header-hidden');
 
       lastScrollY = Math.max(0, currentScrollY);
       headerTicking = false;

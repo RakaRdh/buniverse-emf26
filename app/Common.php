@@ -54,7 +54,7 @@ if (!function_exists('format_schedule_time')) {
             if ($ts === false) {
                 $ts = strtotime($raw);
             }
-            return $ts !== false ? date('h:i A', $ts) : $raw;
+            return $ts !== false ? date('h.i A', $ts) : str_replace(':', '.', $raw);
         };
 
         if (!empty($startTime) && !empty($endTime)) {
