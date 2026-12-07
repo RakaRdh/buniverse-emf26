@@ -1022,6 +1022,7 @@ class RegistrationController extends BaseController
             'event_slug'        => $this->eventSlug,
             'auto_checkin'      => 1, // Model A: Langsung berstatus Checked-In
             'checkin_note'      => 'Registrasi OTS Desk Terminal (' . date('d M Y H:i:s') . ')',
+            'force_duplicate'   => (int)$this->request->getPost('force_duplicate') ?: 0,
         ];
 
         // Validasi wajib
@@ -1114,8 +1115,9 @@ class RegistrationController extends BaseController
         }
 
         return $this->response->setStatusCode($code ?: 400)->setJSON([
-            'success' => false,
-            'message' => $body['message'] ?? 'Gagal memproses registrasi OTS.',
+            'success'               => false,
+            'requires_confirmation' => !empty($body['requires_confirmation']) || $code === 409,
+            'message'               => $body['message'] ?? 'Gagal memproses registrasi OTS.',
         ]);
     }
 

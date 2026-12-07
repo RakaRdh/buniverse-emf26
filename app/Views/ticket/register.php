@@ -567,8 +567,18 @@
               <input type="text" id="pic_name" name="pic_name" class="reg-input" placeholder="Nama narahubung penanggung jawab" value="<?= old('pic_name') ?>" disabled>
             </div>
             <div class="reg-form-group">
-              <label class="reg-label" for="pic_phone">No. Telp / WhatsApp PIC <span class="req">*</span></label>
-              <input type="tel" id="pic_phone" name="pic_phone" class="reg-input" placeholder="081987654321" value="<?= old('pic_phone') ?>" disabled>
+              <label class="reg-label" for="pic_phone_number">No. Telp / WhatsApp PIC <span class="req">*</span></label>
+              <div class="reg-phone-group">
+                <select id="pic_country_dial" class="reg-country-select" aria-label="Kode Negara Telepon PIC" disabled>
+                  <?php foreach (\App\Helpers\PhoneHelper::SUPPORTED_COUNTRIES as $code => $country): ?>
+                    <option value="<?= esc($country['dial_code']) ?>" <?= $code === 'ID' ? 'selected' : '' ?>>
+                      <?= $country['flag'] ?> +<?= esc($country['dial_code']) ?>
+                    </option>
+                  <?php endforeach; ?>
+                </select>
+                <input type="tel" id="pic_phone_number" class="reg-input reg-phone-input" minlength="8" pattern="[0-9\-]{8,18}" title="Nomor telepon minimal 8 digit angka" placeholder="81987654321" value="<?= old('pic_phone') ?>" disabled>
+              </div>
+              <input type="hidden" id="pic_phone" name="pic_phone" value="<?= old('pic_phone') ?>" disabled>
             </div>
           </div>
 
@@ -905,36 +915,32 @@ function formatPhoneChunks(digits, dialCode) {
 }
 
 // Sinkronisasi dan format otomatis nomor telepon dengan strip (-) saat diketik
-function handlePhoneInput(e) {
-  const dial = document.getElementById('country_dial').value;
-  const input = document.getElementById('phone_number');
-  let raw = (input.value || '').trim();
-  
-  // Ambil hanya digit
-  let digits = raw.replace(/[^0-9]/g, '');
-  if (digits.startsWith('0')) {
-    digits = digits.replace(/^0+/, '');
-  }
+function bindPhoneGroup(dialId, visibleInputId, hiddenInputId) {
+  const dialEl = document.getElementById(dialId);
+  const input = document.getElementById(visibleInputId);
+  const hidden = document.getElementById(hiddenInputId);
+  if (!dialEl || !input || !hidden) return () => {};
 
-  // Batasi panjang digit wajar (maksimal 14 digit)
-  if (digits.length > 14) {
-    digits = digits.substring(0, 14);
-  }
+  const sync = () => {
+    const dial = dialEl.value;
+    let digits = (input.value || '').trim().replace(/[^0-9]/g, '');
+    if (digits.startsWith('0')) {
+      digits = digits.replace(/^0+/, '');
+    }
+    if (digits.length > 14) {
+      digits = digits.substring(0, 14);
+    }
+    input.value = formatPhoneChunks(digits, dial);
+    hidden.value = digits ? (dial + digits) : '';
+  };
 
-  // Format dengan strip (-)
-  const formatted = formatPhoneChunks(digits, dial);
-  input.value = formatted;
-
-  // Set nilai murni (dial + digits tanpa strip) ke hidden input untuk backend
-  document.getElementById('phone').value = digits ? (dial + digits) : '';
+  dialEl.addEventListener('change', sync);
+  input.addEventListener('input', sync);
+  return sync;
 }
 
-function syncFullPhoneNumber() {
-  handlePhoneInput();
-}
-
-document.getElementById('country_dial').addEventListener('change', handlePhoneInput);
-document.getElementById('phone_number').addEventListener('input', handlePhoneInput);
+const syncFullPhoneNumber = bindPhoneGroup('country_dial', 'phone_number', 'phone');
+const syncPicPhoneNumber = bindPhoneGroup('pic_country_dial', 'pic_phone_number', 'pic_phone');
 
 // ==========================================
 // 1. Tab Switch Kategori Pengunjung (Pribadi vs Company)
@@ -964,10 +970,11 @@ function setRegistrationType(type) {
     // Tampilkan & aktifkan PIC fields (mandatory)
     if (picSection) {
       picSection.style.display = 'block';
-      const picInputs = picSection.querySelectorAll('input');
-      picInputs.forEach(inp => {
-        inp.disabled = false;
-        inp.required = true;
+      picSection.querySelectorAll('input, select').forEach(el => {
+        el.disabled = false;
+        if (el.tagName === 'INPUT' && el.type !== 'hidden') {
+          el.required = true;
+        }
       });
     }
   } else {
@@ -988,11 +995,12 @@ function setRegistrationType(type) {
     // Sembunyikan & non-aktifkan PIC fields
     if (picSection) {
       picSection.style.display = 'none';
-      const picInputs = picSection.querySelectorAll('input');
-      picInputs.forEach(inp => {
-        inp.disabled = true;
-        inp.required = false;
-        inp.value = '';
+      picSection.querySelectorAll('input, select').forEach(el => {
+        el.disabled = true;
+        if (el.tagName === 'INPUT') {
+          el.required = false;
+          el.value = '';
+        }
       });
     }
   }
@@ -1135,6 +1143,7 @@ document.getElementById('regForm').addEventListener('submit', async function(e) 
   // Validasi Kategori Company: PIC wajib lengkap
   const currentRegType = regTypeInput ? regTypeInput.value : 'personal';
   if (currentRegType === 'company') {
+    syncPicPhoneNumber();
     const picNameVal = (document.getElementById('pic_name')?.value || '').trim();
     const picPhoneVal = (document.getElementById('pic_phone')?.value || '').trim();
     const companyEmailVal = (document.getElementById('company_email')?.value || '').trim();

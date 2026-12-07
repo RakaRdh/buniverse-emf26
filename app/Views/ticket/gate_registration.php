@@ -338,6 +338,39 @@
       font-size: 11px;
       font-weight: 800;
     }
+
+    .reg-phone-group {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+      width: 100%;
+    }
+
+    .reg-country-select {
+      flex: 0 0 auto;
+      width: 110px;
+      padding: 10px 8px;
+      background: #ffffff;
+      border: 1.5px solid rgba(73, 152, 46, 0.3);
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #1a202c;
+      font-family: inherit;
+      outline: none;
+      box-sizing: border-box;
+      cursor: pointer;
+    }
+
+    .reg-country-select:focus {
+      border-color: var(--green-6, #49982e);
+      box-shadow: 0 0 0 3px rgba(73, 152, 46, 0.15);
+    }
+
+    .reg-phone-input {
+      flex: 1;
+      min-width: 0;
+    }
   </style>
 </head>
 <body>
@@ -432,9 +465,19 @@
             <div style="font-size: 11px; color: #64748b; margin-top: 4px;">Tiket dan QR Code akan dikirim ke email ini.</div>
           </div>
           <div class="reg-form-group">
-            <label class="reg-label" for="phone">No. HP / WhatsApp <span class="req">*</span></label>
-            <input type="tel" id="phone" name="phone" class="reg-input" required pattern="^(08|\+?628)[0-9]{7,11}$" placeholder="081234567890">
-            <div style="font-size: 11px; color: #64748b; margin-top: 4px;">Nomor Indonesia berawalan 08 (9 - 13 digit angka).</div>
+            <label class="reg-label" for="phone_number">No. HP / WhatsApp <span class="req">*</span></label>
+            <div class="reg-phone-group">
+              <select id="country_dial" class="reg-country-select" aria-label="Kode Negara Telepon">
+                <?php foreach (\App\Helpers\PhoneHelper::SUPPORTED_COUNTRIES as $code => $country): ?>
+                  <option value="<?= esc($country['dial_code']) ?>" <?= $code === 'ID' ? 'selected' : '' ?>>
+                    <?= $country['flag'] ?> +<?= esc($country['dial_code']) ?>
+                  </option>
+                <?php endforeach; ?>
+              </select>
+              <input type="tel" id="phone_number" class="reg-input reg-phone-input" required minlength="8" pattern="[0-9\-]{8,18}" title="Nomor telepon minimal 8 digit angka" placeholder="81234567890">
+            </div>
+            <input type="hidden" id="phone" name="phone" value="">
+            <div style="font-size: 11px; color: #64748b; margin-top: 4px;">Contoh: 81234567890 (tanpa angka 0 di depan jika menggunakan kode negara).</div>
           </div>
         </div>
 
@@ -487,8 +530,18 @@
               <input type="text" id="pic_name" name="pic_name" class="reg-input" placeholder="Nama narahubung penanggung jawab" disabled>
             </div>
             <div class="reg-form-group">
-              <label class="reg-label" for="pic_phone">No. Telp / WhatsApp PIC <span class="req">*</span></label>
-              <input type="tel" id="pic_phone" name="pic_phone" class="reg-input" placeholder="081987654321" disabled>
+              <label class="reg-label" for="pic_phone_number">No. Telp / WhatsApp PIC <span class="req">*</span></label>
+              <div class="reg-phone-group">
+                <select id="pic_country_dial" class="reg-country-select" aria-label="Kode Negara Telepon PIC" disabled>
+                  <?php foreach (\App\Helpers\PhoneHelper::SUPPORTED_COUNTRIES as $code => $country): ?>
+                    <option value="<?= esc($country['dial_code']) ?>" <?= $code === 'ID' ? 'selected' : '' ?>>
+                      <?= $country['flag'] ?> +<?= esc($country['dial_code']) ?>
+                    </option>
+                  <?php endforeach; ?>
+                </select>
+                <input type="tel" id="pic_phone_number" class="reg-input reg-phone-input" minlength="8" pattern="[0-9\-]{8,18}" title="Nomor telepon minimal 8 digit angka" placeholder="81987654321" disabled>
+              </div>
+              <input type="hidden" id="pic_phone" name="pic_phone" value="" disabled>
             </div>
           </div>
 
@@ -546,6 +599,43 @@
   </div>
 </div>
 
+<!-- MODAL KONFIRMASI DUPLIKASI EMAIL -->
+<div id="duplicateConfirmModal" style="display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65); backdrop-filter: blur(5px); z-index: 99999; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box;">
+  <div style="background: #ffffff; width: 100%; max-width: 460px; border-radius: 18px; overflow: hidden; box-shadow: 0 24px 48px rgba(0,0,0,0.25); text-align: center;">
+    <div style="background: var(--yellow-6, #f4d849); padding: 18px 20px; border-bottom: 2px solid var(--yellow-4, #f8e68c);">
+      <div style="font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--green-9, #2a571a); margin-bottom: 2px;">
+        KONFIRMASI EMAIL TERDAFTAR
+      </div>
+      <h3 style="margin: 0; font-size: 18px; font-weight: 800; color: var(--green-10, #214415);">
+        Energi &amp; Mineral Festival 2026
+      </h3>
+    </div>
+
+    <div style="padding: 28px 24px; color: #1e293b;">
+      <div style="width: 56px; height: 56px; background: #fef3c7; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px auto; color: #d97706; font-size: 26px; font-weight: 800;">
+        &#9888;
+      </div>
+
+      <h4 style="margin: 0 0 10px 0; font-size: 17px; font-weight: 800; color: #92400e;">
+        Email Sudah Pernah Terdaftar
+      </h4>
+
+      <p id="duplicateConfirmDesc" style="margin: 0 0 24px 0; font-size: 13.5px; color: #475569; line-height: 1.6;">
+        Alamat email ini sudah terdaftar pada sistem kami. Apakah Anda yakin ingin melakukan pendaftaran tiket tambahan?
+      </p>
+
+      <div style="display: flex; gap: 10px;">
+        <button type="button" id="btnCancelDuplicate" style="flex: 1; background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px 14px; font-size: 13.5px; font-weight: 700; cursor: pointer; font-family: inherit;">
+          Batal / Periksa
+        </button>
+        <button type="button" id="btnConfirmDuplicate" style="flex: 1.3; background: var(--green-6, #49982e); color: #ffffff; border: none; border-radius: 10px; padding: 12px 14px; font-size: 13.5px; font-weight: 800; cursor: pointer; font-family: inherit; transition: background 0.2s ease;">
+          Ya, Lanjutkan
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
 const otsForm = document.getElementById('otsForm');
 const btnSubmitOts = document.getElementById('btnSubmitOts');
@@ -558,6 +648,50 @@ const tabCompany = document.getElementById('tabCompany');
 const regTypeInput = document.getElementById('registration_type');
 const picSection = document.getElementById('picSectionWrapper');
 const footnoteText = document.getElementById('regTypeFootnoteText');
+
+// Format nomor telepon dengan strip (-): misal 812-3456-7890
+function formatPhoneChunks(digits, dialCode) {
+  if (!digits) return '';
+  const pattern = (dialCode === '62') ? [3, 4, 4] : [3, 3, 4];
+  const chunks = [];
+  let cursor = 0;
+  for (const len of pattern) {
+    if (cursor >= digits.length) break;
+    chunks.push(digits.substring(cursor, cursor + len));
+    cursor += len;
+  }
+  if (cursor < digits.length) {
+    chunks.push(digits.substring(cursor));
+  }
+  return chunks.join('-');
+}
+
+function bindPhoneGroup(dialId, visibleInputId, hiddenInputId) {
+  const dialEl = document.getElementById(dialId);
+  const input = document.getElementById(visibleInputId);
+  const hidden = document.getElementById(hiddenInputId);
+  if (!dialEl || !input || !hidden) return () => {};
+
+  const sync = () => {
+    const dial = dialEl.value;
+    let digits = (input.value || '').trim().replace(/[^0-9]/g, '');
+    if (digits.startsWith('0')) {
+      digits = digits.replace(/^0+/, '');
+    }
+    if (digits.length > 14) {
+      digits = digits.substring(0, 14);
+    }
+    input.value = formatPhoneChunks(digits, dial);
+    hidden.value = digits ? (dial + digits) : '';
+  };
+
+  dialEl.addEventListener('change', sync);
+  input.addEventListener('input', sync);
+  return sync;
+}
+
+const syncGuestPhoneNumber = bindPhoneGroup('country_dial', 'phone_number', 'phone');
+const syncPicPhoneNumber = bindPhoneGroup('pic_country_dial', 'pic_phone_number', 'pic_phone');
 
 function setRegistrationType(type) {
   if (type === 'company') {
@@ -573,10 +707,11 @@ function setRegistrationType(type) {
     // Tampilkan & aktifkan PIC fields (mandatory)
     if (picSection) {
       picSection.style.display = 'block';
-      const picInputs = picSection.querySelectorAll('input');
-      picInputs.forEach(inp => {
-        inp.disabled = false;
-        inp.required = true;
+      picSection.querySelectorAll('input, select').forEach(el => {
+        el.disabled = false;
+        if (el.tagName === 'INPUT' && el.type !== 'hidden') {
+          el.required = true;
+        }
       });
     }
   } else {
@@ -593,11 +728,12 @@ function setRegistrationType(type) {
     // Sembunyikan & non-aktifkan PIC fields
     if (picSection) {
       picSection.style.display = 'none';
-      const picInputs = picSection.querySelectorAll('input');
-      picInputs.forEach(inp => {
-        inp.disabled = true;
-        inp.required = false;
-        inp.value = '';
+      picSection.querySelectorAll('input, select').forEach(el => {
+        el.disabled = true;
+        if (el.tagName === 'INPUT') {
+          el.required = false;
+          el.value = '';
+        }
       });
     }
   }
@@ -610,13 +746,30 @@ if (tabCompany) {
   tabCompany.addEventListener('click', () => setRegistrationType('company'));
 }
 
+let isForceDuplicate = false;
+const duplicateConfirmModal = document.getElementById('duplicateConfirmModal');
+const duplicateConfirmDesc = document.getElementById('duplicateConfirmDesc');
+
+document.getElementById('btnCancelDuplicate').addEventListener('click', function() {
+  duplicateConfirmModal.style.display = 'none';
+  document.getElementById('email')?.focus();
+});
+
+document.getElementById('btnConfirmDuplicate').addEventListener('click', function() {
+  duplicateConfirmModal.style.display = 'none';
+  isForceDuplicate = true;
+  otsForm.dispatchEvent(new Event('submit', { cancelable: true }));
+});
+
 otsForm.addEventListener('submit', async function(e) {
   e.preventDefault();
   otsErrorBox.style.display = 'none';
+  syncGuestPhoneNumber();
 
   // Validasi Kategori Company: PIC wajib lengkap
   const currentRegType = regTypeInput ? regTypeInput.value : 'personal';
   if (currentRegType === 'company') {
+    syncPicPhoneNumber();
     const picNameVal = (document.getElementById('pic_name')?.value || '').trim();
     const picPhoneVal = (document.getElementById('pic_phone')?.value || '').trim();
     const companyEmailVal = (document.getElementById('company_email')?.value || '').trim();
@@ -641,6 +794,10 @@ otsForm.addEventListener('submit', async function(e) {
   btnSubmitOts.innerHTML = `<span>Menyimpan & Check-In...</span>`;
 
   const formData = new FormData(this);
+  if (isForceDuplicate) {
+    formData.set('force_duplicate', '1');
+    isForceDuplicate = false;
+  }
 
   try {
     const res = await fetch("<?= base_url('gate/portal_desk_ops_access_verify/registration/submit') ?>", {
@@ -662,6 +819,9 @@ otsForm.addEventListener('submit', async function(e) {
       document.getElementById('otsResEmail').textContent = json.participant?.email || formData.get('email');
 
       otsSuccessModal.style.display = 'flex';
+    } else if (res.status === 409 || json.requires_confirmation) {
+      duplicateConfirmDesc.textContent = json.message || 'Alamat email ini sudah terdaftar sebelumnya. Apakah Anda yakin ingin melakukan pendaftaran tiket tambahan dengan email ini?';
+      duplicateConfirmModal.style.display = 'flex';
     } else {
       otsErrorBox.textContent = json.message || 'Gagal memproses pendaftaran OTS.';
       otsErrorBox.style.display = 'block';

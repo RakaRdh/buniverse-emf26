@@ -1208,7 +1208,15 @@ function closeScanResultModal() {
   if (modalCountdownTimer) clearInterval(modalCountdownTimer);
   document.getElementById('scanResultModal').style.display = 'none';
   isScanLocked = false;
-  document.getElementById('manualTicketCode').focus();
+  const manualInput = document.getElementById('manualTicketCode');
+  const isTouchDevice = window.matchMedia('(pointer: coarse)').matches || /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
+  if (manualInput) {
+    if (!isTouchDevice) {
+      manualInput.focus();
+    } else {
+      manualInput.blur();
+    }
+  }
 }
 
 document.getElementById('btnCloseScanModal').addEventListener('click', closeScanResultModal);
