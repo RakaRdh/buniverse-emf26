@@ -919,7 +919,31 @@
                     $dayBadge = '<span style="background:#f0fdf4; color:#15803d; font-size:11px; font-weight:700; padding:3px 7px; border-radius:5px;">Semua Hari</span>';
                     $dayLabel = $scheduleDaysMap['all_days']['full_label'] ?? 'Semua Hari';
                   }
-                  $isChecked = (int)($item['is_checked_in'] ?? 0) === 1 || (int)($item['checkin_count'] ?? 0) > 0;
+                  $isDevMode = (ENVIRONMENT === 'development');
+                  $vDay = $item['visit_day'] ?? 'all_days';
+                  $cCount = (int)($item['checkin_count'] ?? 0);
+                  $isCheckedFlag = (int)($item['is_checked_in'] ?? 0) === 1;
+                  $checkedToday = (int)($item['checked_in_today'] ?? 0) > 0;
+                  $isChecked = $isCheckedFlag || $cCount > 0;
+                  $isAllDays = ($vDay === 'all_days');
+
+                  if (!$isChecked) {
+                    $statusHtml = '<span class="badge-belum-masuk">Belum Hadir</span>';
+                    $showCheckinBtn = true;
+                    $btnText = 'Check-In';
+                    $doneText = '';
+                  } elseif ($isAllDays && $cCount <= 1) {
+                    $statusHtml = '<span class="badge-hadir">Hadir (Day 1)</span>';
+                    $showCheckinBtn = $isDevMode ? true : !$checkedToday;
+                    $btnText = 'Check-In (Day 2)';
+                    $doneText = 'Sudah Masuk (Hari Ini)';
+                  } else {
+                    $statusHtml = '<span class="badge-hadir">Hadir</span>';
+                    $showCheckinBtn = false;
+                    $btnText = '';
+                    $doneText = 'Sudah Masuk';
+                  }
+
                   $safeName = esc($item['full_name'] ?? '', 'js');
                   $safeCompany = esc(($item['company_name'] ?? 'Umum') . (!empty($item['job_title']) ? ' (' . $item['job_title'] . ')' : ''), 'js');
                   $safeCode = esc($item['ticket_code'] ?? '', 'js');
@@ -936,18 +960,12 @@
                       <div style="font-size:11px; color:#64748b;"><?= esc($item['job_title'] ?: '-') ?></div>
                     </td>
                     <td><?= $dayBadge ?></td>
-                    <td>
-                      <?php if ($isChecked): ?>
-                        <span class="badge-hadir">Hadir</span>
-                      <?php else: ?>
-                        <span class="badge-belum-masuk">Belum Hadir</span>
-                      <?php endif; ?>
-                    </td>
+                    <td><?= $statusHtml ?></td>
                     <td style="text-align:right;">
-                      <?php if ($isChecked): ?>
-                        <span style="font-size:11.5px; color:#15803d; font-weight:700;">Sudah Masuk</span>
+                      <?php if ($showCheckinBtn): ?>
+                        <button type="button" class="btn-action-checkin" onclick="openConfirmModal('<?= $safeCode ?>', '<?= $safeName ?>', '<?= $safeCompany ?>', '<?= esc($dayLabel, 'js') ?>')"><?= esc($btnText) ?></button>
                       <?php else: ?>
-                        <button type="button" class="btn-action-checkin" onclick="openConfirmModal('<?= $safeCode ?>', '<?= $safeName ?>', '<?= $safeCompany ?>', '<?= esc($dayLabel, 'js') ?>')">Check-In</button>
+                        <span style="font-size:11.5px; color:#15803d; font-weight:700;"><?= esc($doneText) ?></span>
                       <?php endif; ?>
                     </td>
                   </tr>
@@ -967,7 +985,31 @@
             <?php foreach ($initialParticipants as $item): 
               $dayInfo = $scheduleDaysMap[$item['visit_day'] ?? ''] ?? null;
               $dayTag = $dayInfo ? $dayInfo['badge_label'] : 'Semua Hari';
-              $isChecked = (int)($item['is_checked_in'] ?? 0) === 1 || (int)($item['checkin_count'] ?? 0) > 0;
+              $isDevMode = (ENVIRONMENT === 'development');
+              $vDay = $item['visit_day'] ?? 'all_days';
+              $cCount = (int)($item['checkin_count'] ?? 0);
+              $isCheckedFlag = (int)($item['is_checked_in'] ?? 0) === 1;
+              $checkedToday = (int)($item['checked_in_today'] ?? 0) > 0;
+              $isChecked = $isCheckedFlag || $cCount > 0;
+              $isAllDays = ($vDay === 'all_days');
+
+              if (!$isChecked) {
+                $statusHtml = '<span class="badge-belum-masuk">Belum Hadir</span>';
+                $showCheckinBtn = true;
+                $btnText = 'Check-In';
+                $doneText = '';
+              } elseif ($isAllDays && $cCount <= 1) {
+                $statusHtml = '<span class="badge-hadir">Hadir (Day 1)</span>';
+                $showCheckinBtn = $isDevMode ? true : !$checkedToday;
+                $btnText = 'Check-In (Day 2)';
+                $doneText = 'Sudah Masuk (Hari Ini)';
+              } else {
+                $statusHtml = '<span class="badge-hadir">Hadir</span>';
+                $showCheckinBtn = false;
+                $btnText = '';
+                $doneText = 'Sudah Masuk';
+              }
+
               $safeName = esc($item['full_name'] ?? '', 'js');
               $safeCompany = esc(($item['company_name'] ?? 'Umum') . (!empty($item['job_title']) ? ' (' . $item['job_title'] . ')' : ''), 'js');
               $safeCode = esc($item['ticket_code'] ?? '', 'js');
@@ -979,7 +1021,7 @@
                     <div style="font-size:12.5px; color:#475569;"><?= esc($item['company_name'] ?: 'Umum') ?> <?= !empty($item['job_title']) ? '(' . esc($item['job_title']) . ')' : '' ?></div>
                   </div>
                   <div>
-                    <?= $isChecked ? '<span class="badge-hadir">Hadir</span>' : '<span class="badge-belum-masuk">Belum Hadir</span>' ?>
+                    <?= $statusHtml ?>
                   </div>
                 </div>
                 <div style="margin-top:10px; padding-top:10px; border-top:1px dashed #e2e8f0;">
@@ -987,12 +1029,12 @@
                     <?= esc($item['ticket_code'] ?? '-') ?> &bull; <?= $dayTag ?>
                   </div>
                   <div>
-                    <?php if (!$isChecked): ?>
-                      <button type="button" class="btn-action-checkin btn-mobile-checkin" onclick="openConfirmModal('<?= $safeCode ?>', '<?= $safeName ?>', '<?= $safeCompany ?>', '<?= esc($dayTag, 'js') ?>')">Check-In</button>
+                    <?php if ($showCheckinBtn): ?>
+                      <button type="button" class="btn-action-checkin btn-mobile-checkin" onclick="openConfirmModal('<?= $safeCode ?>', '<?= $safeName ?>', '<?= $safeCompany ?>', '<?= esc($dayTag, 'js') ?>')"><?= esc($btnText) ?></button>
                     <?php else: ?>
                       <div class="mobile-checked-in-tag">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                        <span>Sudah Masuk</span>
+                        <span><?= esc($doneText) ?></span>
                       </div>
                     <?php endif; ?>
                   </div>
@@ -1370,6 +1412,25 @@ async function loadParticipantsData(page = 1) {
   }
 }
 
+const IS_DEVELOPMENT = <?= ENVIRONMENT === 'development' ? 'true' : 'false' ?>;
+
+function getParticipantPresenceState(item) {
+  const vDay = item.visit_day || 'all_days';
+  const cCount = parseInt(item.checkin_count || 0, 10);
+  const isCheckedFlag = parseInt(item.is_checked_in || 0, 10) === 1;
+  const checkedToday = parseInt(item.checked_in_today || 0, 10) > 0;
+  const isChecked = isCheckedFlag || cCount > 0;
+  const isAllDays = vDay === 'all_days';
+
+  if (!isChecked) {
+    return { statusHtml: '<span class="badge-belum-masuk">Belum Hadir</span>', showBtn: true, btnText: 'Check-In', doneText: '' };
+  }
+  if (isAllDays && cCount <= 1) {
+    return { statusHtml: '<span class="badge-hadir">Hadir (Day 1)</span>', showBtn: IS_DEVELOPMENT ? true : !checkedToday, btnText: 'Check-In (Day 2)', doneText: 'Sudah Masuk (Hari Ini)' };
+  }
+  return { statusHtml: '<span class="badge-hadir">Hadir</span>', showBtn: false, btnText: '', doneText: 'Sudah Masuk' };
+}
+
 function renderTableRows(list, startIndex) {
   const tbody = document.getElementById('participantTableBody');
   if (tbody) tbody.style.minHeight = '';
@@ -1390,22 +1451,13 @@ function renderTableRows(list, startIndex) {
       dayLabel = dayInfo.full_label;
     }
 
-    const isChecked = parseInt(item.is_checked_in || 0, 10) === 1;
-    const cCount = parseInt(item.checkin_count || 0, 10);
-    let statusCol = '';
-    let actionBtn = '';
-
+    const state = getParticipantPresenceState(item);
+    const statusCol = state.statusHtml;
     const safeName = (item.full_name || '').replace(/'/g, "\\'");
     const safeCompany = ((item.company_name || 'Umum') + (item.job_title ? ' (' + item.job_title + ')' : '')).replace(/'/g, "\\'");
-
-    if (isChecked || cCount > 0) {
-      statusCol = `<span class="badge-hadir">Hadir</span>`;
-      actionBtn = `<span style="font-size:11.5px; color:#15803d; font-weight:700;">Sudah Masuk</span>`;
-    } else {
-      statusCol = `<span class="badge-belum-masuk">Belum Hadir</span>`;
-      // Tombol Check-In memanggil modal konfirmasi terlebih dahulu (POIN 4)
-      actionBtn = `<button type="button" class="btn-action-checkin" onclick="openConfirmModal('${item.ticket_code}', '${safeName}', '${safeCompany}', '${dayLabel}')">Check-In</button>`;
-    }
+    const actionBtn = state.showBtn
+      ? `<button type="button" class="btn-action-checkin" onclick="openConfirmModal('${item.ticket_code}', '${safeName}', '${safeCompany}', '${dayLabel}')">${state.btnText}</button>`
+      : `<span style="font-size:11.5px; color:#15803d; font-weight:700;">${state.doneText}</span>`;
 
     return `
       <tr>
@@ -1437,7 +1489,7 @@ function renderMobileCards(list) {
   mBox.innerHTML = list.map(item => {
     const dayInfo = (window.GATE_SCHEDULE_MAP && window.GATE_SCHEDULE_MAP[item.visit_day]) ? window.GATE_SCHEDULE_MAP[item.visit_day] : null;
     let dayTag = dayInfo ? dayInfo.badge_label : 'Semua Hari';
-    const isChecked = parseInt(item.is_checked_in || 0, 10) === 1;
+    const state = getParticipantPresenceState(item);
 
     const safeName = (item.full_name || '').replace(/'/g, "\\'");
     const safeCompany = ((item.company_name || 'Umum') + (item.job_title ? ' (' + item.job_title + ')' : '')).replace(/'/g, "\\'");
@@ -1450,7 +1502,7 @@ function renderMobileCards(list) {
             <div style="font-size:12.5px; color:#475569;">${item.company_name || 'Umum'} ${item.job_title ? '(' + item.job_title + ')' : ''}</div>
           </div>
           <div>
-            ${isChecked ? '<span class="badge-hadir">Hadir</span>' : '<span class="badge-belum-masuk">Belum Hadir</span>'}
+            ${state.statusHtml}
           </div>
         </div>
         <div style="margin-top:10px; padding-top:10px; border-top:1px dashed #e2e8f0;">
@@ -1458,7 +1510,7 @@ function renderMobileCards(list) {
             ${item.ticket_code} &bull; ${dayTag}
           </div>
           <div>
-            ${!isChecked ? `<button type="button" class="btn-action-checkin btn-mobile-checkin" onclick="openConfirmModal('${item.ticket_code}', '${safeName}', '${safeCompany}', '${dayTag}')">Check-In</button>` : `<div class="mobile-checked-in-tag"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg><span>Sudah Masuk</span></div>`}
+            ${state.showBtn ? `<button type="button" class="btn-action-checkin btn-mobile-checkin" onclick="openConfirmModal('${item.ticket_code}', '${safeName}', '${safeCompany}', '${dayTag}')">${state.btnText}</button>` : `<div class="mobile-checked-in-tag"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg><span>${state.doneText}</span></div>`}
           </div>
         </div>
       </div>

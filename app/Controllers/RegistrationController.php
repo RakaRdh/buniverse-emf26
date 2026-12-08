@@ -892,7 +892,7 @@ class RegistrationController extends BaseController
             $totalCheckedIn = $db->table('participants')
                 ->where('event_id', $event['id'])
                 ->where('status', 'confirmed')
-                ->where('is_checked_in', 1)
+                ->where('(is_checked_in = 1 OR EXISTS (SELECT 1 FROM participant_checkins WHERE participant_checkins.participant_id = participants.id))', null, false)
                 ->countAllResults();
 
             $initialStats = [
@@ -907,7 +907,8 @@ class RegistrationController extends BaseController
             $totalRecords = $builder->countAllResults(false);
             $totalPages = max(1, (int)ceil($totalRecords / $perPage));
 
-            $selectFields = 'participants.*, (SELECT COUNT(*) FROM participant_checkins WHERE participant_checkins.participant_id = participants.id) as checkin_count';
+            $todayDate = date('Y-m-d');
+        $selectFields = "participants.*, (SELECT COUNT(*) FROM participant_checkins WHERE participant_checkins.participant_id = participants.id) as checkin_count, (SELECT COUNT(*) FROM participant_checkins WHERE participant_checkins.participant_id = participants.id AND participant_checkins.checkin_date = '{$todayDate}') as checked_in_today";
             $initialParticipants = $builder->select($selectFields)
                 ->orderBy('participants.id', 'desc')
                 ->limit($perPage, 0)
@@ -1239,7 +1240,27 @@ class RegistrationController extends BaseController
              $successMsg = 'Check-in ' . $targetLabel . ' Berhasil! (Tiket 1-Day Digunakan)';
          } else {
              // TIKET MULTI-DAY / ALL-DAYS PASS:
-             // Syarat 1: Cek apakah hari ini sudah pernah check-in
+             // Syarat 1: Validasi tanggal event (hanya diaktifkan saat bukan development)
+             $validEventDates = array_values(array_filter(array_column($scheduleDaysMap, 'date_ymd')));
+             if (empty($validEventDates)) {
+                 $validEventDates = ['2026-12-10', '2026-12-11'];
+             }
+             if (!$isDevelopment && !in_array($currentDate, $validEventDates, true)) {
+                 $validDateLabels = array_map(fn($d) => $this->formatIndonesianDate($d, false, true), $validEventDates);
+                 return $this->response->setStatusCode(422)->setJSON([
+                     'success'     => false,
+                     'status'      => 'invalid_day',
+                     'message'     => 'Tiket Semua Hari hanya berlaku pada tanggal acara (' . implode(' & ', $validDateLabels) . '). Tidak dapat digunakan pada tanggal ' . $this->formatIndonesianDate($currentDate, false, true) . '.',
+                     'participant' => [
+                         'full_name'    => $participant['full_name'],
+                         'company_name' => $participant['company_name'],
+                         'ticket_code'  => $participant['ticket_code'],
+                         'visit_day'    => $visitDay,
+                     ],
+                 ]);
+             }
+
+             // Syarat 2: Cek apakah hari ini sudah pernah check-in
              if ($todayLog !== null) {
                  return $this->response->setStatusCode(409)->setJSON([
                      'success'       => false,
@@ -1341,9 +1362,9 @@ class RegistrationController extends BaseController
         $builder = $db->table('participants')->where('event_id', $event['id']);
 
         if ($status === 'checked_in') {
-            $builder->where('is_checked_in', 1);
+            $builder->where('(is_checked_in = 1 OR EXISTS (SELECT 1 FROM participant_checkins WHERE participant_checkins.participant_id = participants.id))', null, false);
         } elseif ($status === 'unattended') {
-            $builder->where('is_checked_in', 0);
+            $builder->where('(is_checked_in = 0 AND NOT EXISTS (SELECT 1 FROM participant_checkins WHERE participant_checkins.participant_id = participants.id))', null, false);
         }
 
         if (!empty($visitDay) && in_array($visitDay, ['day_1', 'day_2', 'all_days'])) {
@@ -1369,7 +1390,8 @@ class RegistrationController extends BaseController
         $offset = ($page - 1) * $perPage;
 
         // Ambil data halaman aktif
-        $selectFields = 'participants.*, (SELECT COUNT(*) FROM participant_checkins WHERE participant_checkins.participant_id = participants.id) as checkin_count';
+        $todayDate = date('Y-m-d');
+        $selectFields = "participants.*, (SELECT COUNT(*) FROM participant_checkins WHERE participant_checkins.participant_id = participants.id) as checkin_count, (SELECT COUNT(*) FROM participant_checkins WHERE participant_checkins.participant_id = participants.id AND participant_checkins.checkin_date = '{$todayDate}') as checked_in_today";
         $builder->select($selectFields)
             ->orderBy($orderBySql, $sortDir)
             ->limit($perPage, $offset);
@@ -1421,7 +1443,7 @@ class RegistrationController extends BaseController
         $totalCheckedIn = $db->table('participants')
             ->where('event_id', $event['id'])
             ->where('status', 'confirmed')
-            ->where('is_checked_in', 1)
+            ->where('(is_checked_in = 1 OR EXISTS (SELECT 1 FROM participant_checkins WHERE participant_checkins.participant_id = participants.id))', null, false)
             ->countAllResults();
 
         $unattended = max(0, $totalRegistered - $totalCheckedIn);
