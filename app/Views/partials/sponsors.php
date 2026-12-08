@@ -41,9 +41,11 @@
       }
 
       $marqueeCounter = 0; // Tracks zig-zag alternating marquee scroll direction
+      $hasPackageBanner = ($sponsorDisplayMode === 'package' && !empty($sponsorPartnership['is_active']) && !empty($sponsorPartnership['logo_url']));
+      $showDedicated = ($sponsorDisplayMode !== 'package' && $hasDedicatedSponsors);
     ?>
 
-    <?php if ($sponsorDisplayMode === 'package' && !empty($sponsorPartnership['is_active']) && !empty($sponsorPartnership['logo_url'])): ?>
+    <?php if ($hasPackageBanner): ?>
       <!-- Mode: Single Consolidated Package Banner -->
       <?php 
         $bannerUrl = $sponsorPartnership['logo_url'];
@@ -56,7 +58,7 @@
              loading="lazy">
       </div>
 
-    <?php elseif ($hasDedicatedSponsors): ?>
+    <?php elseif ($showDedicated): ?>
       <!-- Mode: Dedicated Sponsors (Tier-Based Dynamic Grid & Zig-zag Marquee) -->
 
       <!-- Group 1: SPONSORED BY -->
