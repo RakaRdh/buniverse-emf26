@@ -412,12 +412,32 @@
     </div>
 
     <div class="reg-card">
+      <?php
+        $isEventEnded  = !empty($isEventEnded);
+        $isCtaDisabled = !empty($isCtaDisabled);
+        $isSoldOutFlag = !empty($isSoldOut);
+        $isRegClosed   = $isEventEnded || $isCtaDisabled || $isSoldOutFlag;
+      ?>
 
-      <?php if (!empty($isSoldOut)): ?>
+      <?php if ($isEventEnded): ?>
+        <div style="background: #fef2f2; border: 1.5px solid #ef4444; color: #991b1b; padding: 18px 20px; border-radius: 12px; margin-bottom: 24px; text-align: center;">
+          <div style="font-size: 20px; font-weight: 800; margin-bottom: 4px;">Pendaftaran Ditutup (Acara Telah Berakhir)</div>
+          <div style="font-size: 13.5px; line-height: 1.5; color: #b91c1c;">
+            Terima kasih atas antusiasme Anda. Rangkaian acara <strong>Energi &amp; Mineral Festival 2026</strong> telah selesai dilaksanakan sehingga pendaftaran sudah ditutup.
+          </div>
+        </div>
+      <?php elseif ($isCtaDisabled): ?>
+        <div style="background: #fffbeb; border: 1.5px solid #f59e0b; color: #92400e; padding: 18px 20px; border-radius: 12px; margin-bottom: 24px; text-align: center;">
+          <div style="font-size: 20px; font-weight: 800; margin-bottom: 4px;">Pendaftaran Online Ditutup</div>
+          <div style="font-size: 13.5px; line-height: 1.5; color: #b45309;">
+            Pendaftaran online melalui website saat ini sedang ditutup. Bagi tamu yang hadir di lokasi, silakan melakukan registrasi On-The-Spot (OTS) melalui petugas meja registrasi.
+          </div>
+        </div>
+      <?php elseif ($isSoldOutFlag): ?>
         <div style="background: #fef2f2; border: 1.5px solid #ef4444; color: #991b1b; padding: 18px 20px; border-radius: 12px; margin-bottom: 24px; text-align: center;">
           <div style="font-size: 20px; font-weight: 800; margin-bottom: 4px;">Pendaftaran Ditutup (Sold Out)</div>
           <div style="font-size: 13.5px; line-height: 1.5; color: #b91c1c;">
-            Mohon maaf, kuota tiket pengunjung untuk <strong>Energi & Mineral Festival 2026</strong> telah terpenuhi. Pendaftaran baru saat ini sudah tidak dapat diproses.
+            Mohon maaf, kuota tiket pengunjung untuk <strong>Energi &amp; Mineral Festival 2026</strong> telah terpenuhi. Pendaftaran baru saat ini sudah tidak dapat diproses.
           </div>
         </div>
       <?php elseif (session()->getFlashdata('error')): ?>
@@ -428,7 +448,7 @@
 
       <form id="regForm" method="POST" action="<?= base_url('register/submit') ?>">
         <?= csrf_field() ?>
-        <fieldset <?= !empty($isSoldOut) ? 'disabled style="border:none; padding:0; margin:0; opacity:0.6;"' : 'style="border:none; padding:0; margin:0;"' ?>>
+        <fieldset <?= $isRegClosed ? 'disabled style="border:none; padding:0; margin:0; opacity:0.6;"' : 'style="border:none; padding:0; margin:0;"' ?>>
 
         <!-- TAB KATEGORI PENGUNJUNG (PRIBADI VS COMPANY) -->
         <div class="reg-type-tab-wrapper">
@@ -605,8 +625,18 @@
           </select>
         </div>
 
-        <button type="submit" id="btnSubmitReg" class="reg-btn-submit" <?= !empty($isSoldOut) ? 'disabled style="background:#cbd5e1; color:#64748b; cursor:not-allowed;"' : '' ?>>
-          <?= !empty($isSoldOut) ? 'Tiket Sudah Habis (Sold Out)' : 'Kirim Pendaftaran' ?>
+        <?php
+          $submitBtnText = 'Kirim Pendaftaran';
+          if ($isEventEnded) {
+              $submitBtnText = 'Pendaftaran Ditutup (Acara Telah Berakhir)';
+          } elseif ($isCtaDisabled) {
+              $submitBtnText = 'Pendaftaran Online Ditutup';
+          } elseif ($isSoldOutFlag) {
+              $submitBtnText = 'Tiket Sudah Habis (Sold Out)';
+          }
+        ?>
+        <button type="submit" id="btnSubmitReg" class="reg-btn-submit" <?= $isRegClosed ? 'disabled style="background:#cbd5e1; color:#64748b; cursor:not-allowed;"' : '' ?>>
+          <?= $submitBtnText ?>
         </button>
         </fieldset>
       </form>

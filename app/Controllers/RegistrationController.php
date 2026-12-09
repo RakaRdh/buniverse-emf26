@@ -316,14 +316,28 @@ class RegistrationController extends BaseController
         $isSoldOut = ($quota > 0 && $confirmedCount >= $quota);
         $remainingQuota = ($quota > 0) ? max(0, $quota - $confirmedCount) : 9999;
 
+        // Cek status toggle CTA Ticket dari CMS
+        $ctaTicketActive = isset($live['site']['cta_ticket_active'])
+            ? !empty($live['site']['cta_ticket_active'])
+            : !empty($site['cta_ticket_active']);
+        $isCtaDisabled = !$ctaTicketActive;
+
         // Dapatkan data schedule hari kunjungan yang dinamis
         $scheduleData = $this->resolveScheduleDays($live, $eventDb);
+
+        // Cek apakah tanggal hari ini sudah melewati hari terakhir acara
+        $eventDates = array_values(array_filter(array_column($scheduleData['map'] ?? [], 'date_ymd')));
+        $lastEventDate = !empty($eventDates) ? max($eventDates) : ($eventDb['event_date_end'] ?? '2026-12-11');
+        $isEventEnded = (!empty($lastEventDate) && date('Y-m-d') > $lastEventDate);
 
         return [
             'site'             => $site,
             'themeProperties'  => $live['theme_properties'] ?? [],
             'event'            => $live ?? [],
             'isSoldOut'        => $isSoldOut,
+            'isEventEnded'     => $isEventEnded,
+            'isCtaDisabled'    => $isCtaDisabled,
+            'lastEventDate'    => $lastEventDate,
             'remainingQuota'   => $remainingQuota,
             'totalQuota'       => $quota,
             'visitDayOptions'  => $scheduleData['options'],
@@ -346,6 +360,23 @@ class RegistrationController extends BaseController
      */
     public function submit()
     {
+        $isAjaxEarly = $this->request->isAJAX() || strpos($this->request->getHeaderLine('Accept'), 'application/json') !== false;
+        $commonState = $this->getCommonData();
+        if (!empty($commonState['isEventEnded'])) {
+            $err = 'Pendaftaran sudah ditutup karena acara Energi & Mineral Festival 2026 telah berakhir.';
+            if ($isAjaxEarly) {
+                return $this->response->setStatusCode(422)->setJSON(['success' => false, 'message' => $err]);
+            }
+            return redirect()->back()->with('error', $err);
+        }
+        if (!empty($commonState['isCtaDisabled'])) {
+            $err = 'Pendaftaran online saat ini sedang ditutup. Silakan lakukan registrasi On-The-Spot (OTS) di lokasi acara.';
+            if ($isAjaxEarly) {
+                return $this->response->setStatusCode(422)->setJSON(['success' => false, 'message' => $err]);
+            }
+            return redirect()->back()->with('error', $err);
+        }
+
         $registrationType = trim(strip_tags((string)$this->request->getPost('registration_type') ?: 'personal'));
         if (!in_array($registrationType, ['personal', 'company'])) {
             $registrationType = 'personal';
