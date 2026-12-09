@@ -1093,10 +1093,21 @@ button {
   font-size: 16px;
   /* Dikecilin font detail hari per poin 4 */
   font-weight: 600;
+  line-height: 1.4;
   padding: 8px 20px;
   flex: 1;
-  display: inline-flex;
-  align-items: center;
+  display: block;
+}
+
+@media (max-width: 640px) {
+  .schedule-day-badge {
+    font-size: 14px;
+    padding: 8px 14px;
+  }
+  .schedule-day-date {
+    font-size: 14px;
+    padding: 8px 14px;
+  }
 }
 
 /* Schedule Rows & Items */
@@ -6542,10 +6553,10 @@ button {
     height: auto;
     max-height: clamp(55px, 8.5vh, 80px);
     object-fit: cover;
-    object-position: top center;
+    object-position: bottom center;
     display: block;
     transform: scaleY(-1);
-    transform-origin: top center;
+    transform-origin: center center;
   }
 
   .hero-scroll-indicator {

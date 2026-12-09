@@ -778,17 +778,292 @@ class RegistrationController extends BaseController
                 $emailService->setSubject($subject);
                 $emailService->setMessage($body);
                 $sent = $emailService->send(false);
-                if (!$sent) {
+                $ticketTag = $tCode !== '' ? " [Ticket: {$tCode}]" : '';
+                if ($sent) {
+                    $logFile = WRITEPATH . 'logs/log-' . date('Y-m-d') . '.log';
+                    $successLine = 'INFO - ' . date('Y-m-d H:i:s') . ' --> Berhasil kirim email tiket #' . ($idx + 1) . $ticketTag . ' To: ' . $targetEmail . PHP_EOL;
+                    @file_put_contents($logFile, $successLine, FILE_APPEND | LOCK_EX);
+                } else {
                     $allSent = false;
-                    log_message('error', 'Gagal kirim email tiket #' . ($idx + 1) . ': ' . $emailService->printDebugger(['headers', 'subject']));
+                    log_message('error', 'Gagal kirim email tiket #' . ($idx + 1) . $ticketTag . ': ' . $emailService->printDebugger(['headers', 'subject']));
                 }
             } catch (\Throwable $e) {
                 $allSent = false;
-                log_message('error', 'Exception kirim email tiket #' . ($idx + 1) . ': ' . $e->getMessage());
+                $ticketTag = $tCode !== '' ? " [Ticket: {$tCode}]" : '';
+                log_message('error', 'Exception kirim email tiket #' . ($idx + 1) . $ticketTag . ' To: ' . $targetEmail . ' | ' . $e->getMessage());
             }
         }
 
         return $allSent;
+    }
+
+    /**
+     * Validasi token internal dari CMS
+     */
+    protected function isAuthorizedInternalRequest(): bool
+    {
+        $expectedToken = (string)(env('INTERNAL_API_KEY') ?: 'emf2026-cms-resend-email');
+        $providedToken = (string)$this->request->getHeaderLine('X-Internal-Token');
+
+        return $providedToken !== '' && hash_equals($expectedToken, $providedToken);
+    }
+
+    /**
+     * Endpoint internal dari CMS untuk mengirim ulang email e-ticket 1 peserta
+     */
+    public function resendEmail()
+    {
+        if (!$this->isAuthorizedInternalRequest()) {
+            return $this->response->setStatusCode(403)->setJSON([
+                'success' => false,
+                'message' => 'Unauthorized internal request.',
+            ]);
+        }
+
+        $json = $this->request->getJSON(true) ?? [];
+        $participantId = (int)($json['participant_id'] ?? $this->request->getPost('participant_id') ?? 0);
+        if ($participantId <= 0) {
+            return $this->response->setStatusCode(400)->setJSON([
+                'success' => false,
+                'message' => 'participant_id tidak valid.',
+            ]);
+        }
+
+        $db = \Config\Database::connect();
+        $participant = $db->table('participants')->where('id', $participantId)->get()->getRowArray();
+        if (!$participant) {
+            return $this->response->setStatusCode(404)->setJSON([
+                'success' => false,
+                'message' => 'Data peserta tidak ditemukan.',
+            ]);
+        }
+
+        if (empty($participant['email'])) {
+            return $this->response->setStatusCode(422)->setJSON([
+                'success' => false,
+                'message' => 'Alamat email peserta kosong.',
+            ]);
+        }
+
+        $tickets = [[
+            'ticket_code'  => $participant['ticket_code'] ?? '',
+            'full_name'    => $participant['full_name'] ?? '',
+            'job_title'    => $participant['job_title'] ?? '',
+            'visit_day'    => $participant['visit_day'] ?? 'all_days',
+            'ticket_index' => (int)($participant['ticket_index'] ?? 1),
+        ]];
+
+        $sent = $this->sendRegistrationEmail($participant, $tickets, (string)($participant['order_id'] ?? ''));
+        if (!$sent) {
+            return $this->response->setStatusCode(502)->setJSON([
+                'success' => false,
+                'message' => 'Gagal mengirim ulang email via SMTP ke ' . $participant['email'] . '. Silakan cek log FrontendEMF.',
+            ]);
+        }
+
+        return $this->response->setJSON([
+            'success' => true,
+            'message' => 'Email e-ticket berhasil dikirim ulang ke ' . $participant['email'] . '.',
+        ]);
+    }
+
+    /**
+     * Endpoint internal untuk membaca daftar email gagal kirim dari file log CodeIgniter (log-*.log)
+     */
+    public function emailLogs()
+    {
+        if (!$this->isAuthorizedInternalRequest()) {
+            return $this->response->setStatusCode(403)->setJSON([
+                'success' => false,
+                'message' => 'Unauthorized internal request.',
+            ]);
+        }
+
+        $logFiles = glob(WRITEPATH . 'logs/log-*.log') ?: [];
+        rsort($logFiles);
+        $logFiles = array_reverse(array_slice($logFiles, 0, 7));
+
+        $failedByKey = [];
+        $anonymousFailures = [];
+        $logHeaderPattern = '/^(ERROR|INFO|DEBUG|CRITICAL|NOTICE|WARNING|ALERT|EMERGENCY)\s+-\s+(\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2})\s+-->\s+(.*)$/';
+        $emailFailPattern = '/^(?:Gagal|Exception) kirim email tiket #\d+(?:\s*\[Ticket:\s*([A-Za-z0-9_-]+)\])?[:\s]*(.*)$/i';
+        $emailSuccessPattern = '/^Berhasil kirim email tiket #\d+(?:\s*\[Ticket:\s*([A-Za-z0-9_-]+)\])?.*?\bTo:\s*([^\s<>\r\n]+@[^\s<>\r\n]+)/i';
+
+        foreach ($logFiles as $file) {
+            $lines = @file($file, FILE_IGNORE_NEW_LINES);
+            if (!is_array($lines)) {
+                continue;
+            }
+
+            $current = null;
+            $flushCurrent = function () use (&$current, &$failedByKey, &$anonymousFailures) {
+                if (!$current) {
+                    return;
+                }
+                $raw = $current['buffer'];
+                $email = '';
+                if (preg_match('/(?:^|\s)To:\s*(?:[^<\r\n]*<)?([^\s<>\r\n]+@[^\s<>\r\n]+)>?/im', $raw, $m)) {
+                    $email = strtolower(trim($m[1]));
+                }
+
+                $reasonPart = preg_split('/\bDate:\s*/i', $raw, 2)[0] ?? $raw;
+                $reason = trim(preg_replace('/\s+/', ' ', strip_tags(str_replace(['<br>', '<br/>', '<br />'], ' ', $reasonPart))));
+                if (strlen($reason) > 180) {
+                    $reason = substr($reason, 0, 177) . '...';
+                }
+
+                $tCode = $current['ticket_code'] ?? '';
+                $entry = [
+                    'timestamp'   => $current['timestamp'],
+                    'email'       => $email,
+                    'ticket_code' => $tCode,
+                    'reason'      => $reason ?: 'Gagal mengirim email via SMTP',
+                ];
+
+                if ($tCode !== '') {
+                    $failedByKey['ticket:' . $tCode] = $entry;
+                } elseif ($email !== '') {
+                    $failedByKey['email:' . $email] = $entry;
+                } else {
+                    $anonymousFailures[] = $entry;
+                }
+                $current = null;
+            };
+
+            foreach ($lines as $line) {
+                if (preg_match($logHeaderPattern, $line, $hm)) {
+                    $flushCurrent();
+                    $level = strtoupper($hm[1]);
+                    $ts    = $hm[2];
+                    $msg   = $hm[3];
+
+                    if ($level === 'ERROR' && preg_match($emailFailPattern, $msg, $fm)) {
+                        $current = [
+                            'timestamp'   => $ts,
+                            'ticket_code' => trim($fm[1] ?? ''),
+                            'buffer'      => $fm[2] ?? '',
+                        ];
+                    } elseif ($level === 'INFO' && preg_match($emailSuccessPattern, $msg, $sm)) {
+                        $okTicket = trim($sm[1] ?? '');
+                        $okEmail  = strtolower(trim($sm[2] ?? ''));
+                        if ($okTicket !== '') {
+                            unset($failedByKey['ticket:' . $okTicket]);
+                            if ($okEmail !== '') {
+                                unset($failedByKey['email:' . $okEmail]);
+                            }
+                        } elseif ($okEmail !== '') {
+                            unset($failedByKey['email:' . $okEmail]);
+                            foreach ($failedByKey as $k => $val) {
+                                if (($val['email'] ?? '') === $okEmail && strcmp($val['timestamp'], $ts) <= 0) {
+                                    unset($failedByKey[$k]);
+                                }
+                            }
+                        }
+                    }
+                } elseif ($current !== null) {
+                    $current['buffer'] .= "\n" . $line;
+                }
+            }
+            $flushCurrent();
+        }
+
+        // Filter peserta aktif di DB & cocokkan log lama (tanpa ticket_code) ke baris tiket paling dekat via created_at
+        if (!empty($failedByKey)) {
+            $db = \Config\Database::connect();
+            $event = $db->table('events')->where('slug', $this->eventSlug)->get()->getRowArray();
+            if ($event) {
+                $emails = array_values(array_unique(array_filter(array_column($failedByKey, 'email'))));
+                $tickets = array_values(array_unique(array_filter(array_column($failedByKey, 'ticket_code'))));
+
+                $builder = $db->table('participants')
+                    ->select('ticket_code, LOWER(email) as email_lower, created_at')
+                    ->where('event_id', $event['id']);
+
+                if (!empty($emails) || !empty($tickets)) {
+                    $builder->groupStart();
+                    if (!empty($emails)) {
+                        $builder->whereIn('LOWER(email)', $emails);
+                    }
+                    if (!empty($tickets)) {
+                        $builder->orWhereIn('ticket_code', $tickets);
+                    }
+                    $builder->groupEnd();
+                }
+
+                $rows = $builder->orderBy('created_at', 'DESC')->get()->getResultArray();
+                $rowsByTicket = [];
+                $rowsByEmail  = [];
+                foreach ($rows as $r) {
+                    $rowsByTicket[$r['ticket_code']] = $r;
+                    $rowsByEmail[$r['email_lower']][] = $r;
+                }
+
+                $resolved = [];
+                foreach ($failedByKey as $k => $item) {
+                    $tc = $item['ticket_code'] ?? '';
+                    $em = $item['email'] ?? '';
+
+                    if ($tc !== '') {
+                        if (isset($rowsByTicket[$tc])) {
+                            $resolved['ticket:' . $tc] = $item;
+                        }
+                        continue;
+                    }
+
+                    if ($em === '' || empty($rowsByEmail[$em])) {
+                        continue;
+                    }
+
+                    $candidates = $rowsByEmail[$em];
+                    $matchedCode = '';
+                    if (count($candidates) === 1) {
+                        $matchedCode = $candidates[0]['ticket_code'];
+                    } else {
+                        $logTs = strtotime($item['timestamp']);
+                        $bestDiff = PHP_INT_MAX;
+                        foreach ($candidates as $cand) {
+                            $regTs = strtotime($cand['created_at']);
+                            if ($regTs !== false && $logTs !== false && $regTs <= $logTs) {
+                                $diff = $logTs - $regTs;
+                                if ($diff <= 120 && $diff < $bestDiff) {
+                                    $bestDiff = $diff;
+                                    $matchedCode = $cand['ticket_code'];
+                                }
+                            }
+                        }
+                    }
+
+                    if ($matchedCode !== '') {
+                        $item['ticket_code'] = $matchedCode;
+                        $resolved['ticket:' . $matchedCode] = $item;
+                    } else {
+                        $resolved['email:' . $em] = $item;
+                    }
+                }
+                $failedByKey = $resolved;
+            }
+        }
+
+        $entries = array_merge(array_values($failedByKey), $anonymousFailures);
+        usort($entries, fn($a, $b) => strcmp($b['timestamp'], $a['timestamp']));
+        $entries = array_slice($entries, 0, 50);
+
+        $ticketMap = [];
+        $uniqueEmails = [];
+        foreach ($failedByKey as $item) {
+            if (!empty($item['ticket_code'])) {
+                $ticketMap[$item['ticket_code']] = $item['timestamp'];
+            } elseif (!empty($item['email'])) {
+                $uniqueEmails[$item['email']] = $item['timestamp'];
+            }
+        }
+
+        return $this->response->setJSON([
+            'success' => true,
+            'logs'    => $entries,
+            'tickets' => $ticketMap,
+            'emails'  => $uniqueEmails,
+        ]);
     }
 
     /**

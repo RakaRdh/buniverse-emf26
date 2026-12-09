@@ -24,6 +24,8 @@ $routes->match(['get', 'head'], 'preview-about', 'Home::previewAbout');
 $routes->match(['get', 'head'], 'preview-gallery-2', 'Home::previewGallery2');
 $routes->post('api/track-ticket', 'Home::trackTicket');
 $routes->match(['get', 'post'], 'api/clear-cache', 'Home::clearCache');
+$routes->post('api/resend-ticket-email', 'RegistrationController::resendEmail');
+$routes->get('api/email-logs', 'RegistrationController::emailLogs');
 
 // Q&A Routes
 $routes->get('qna/dash_board_guest_list', 'QnaController::dashboard');

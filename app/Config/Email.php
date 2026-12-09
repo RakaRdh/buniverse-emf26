@@ -53,12 +53,12 @@ class Email extends BaseConfig
     /**
      * SMTP Timeout (in seconds)
      */
-    public int $SMTPTimeout = 5;
+    public int $SMTPTimeout = 25;
 
     /**
      * Enable persistent SMTP connections
      */
-    public bool $SMTPKeepAlive = true;
+    public bool $SMTPKeepAlive = false;
 
     /**
      * SMTP Encryption.
